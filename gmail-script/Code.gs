@@ -9,7 +9,7 @@ function doPost(e) {
   let out;
   try {
     const data = JSON.parse(e.postData.contents);
-    if (SECRET === 'BYTT-MEG-UT' || data.secret !== SECRET) {
+    if (SECRET.length < 12 || SECRET.indexOf(' ') >= 0 || data.secret !== SECRET) {
       out = { ok: false, error: 'bad_secret' };
     } else {
       MailApp.sendEmail({
