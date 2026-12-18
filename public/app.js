@@ -1,0 +1,235 @@
+const I18N = {
+  tr: {
+    locale: 'tr-TR',
+    subtitle: 'Cuma futbolu · kayıt listesi',
+    meet: 'Buluşma', kickoff: 'Başlama', deadline: 'Kayıt son', deadlineVal: 'Cuma 16:00',
+    nameLabel: 'Adın ve soyadın',
+    paidLabel: 'Yıllık aidatımı ödedim',
+    emailLabel: 'E-posta (isteğe bağlı)',
+    emailHint: 'Yedek listedeysen yer açıldığında haber veririz.',
+    comeBtn: 'Geliyorum ⚽',
+    closed: 'Bu haftanın kayıtları kapandı (Cuma 16:00).',
+    squad: 'Kadro', waitlist: 'Yedek liste', empty: 'Henüz kimse yok',
+    paid: 'Aidat ✓', you: 'sen', offered: 'teklif bekliyor',
+    withdraw: 'Gelemiyorum',
+    confirmWithdraw: n => `${n} listeden çıkarılsın mı?`,
+    offerText: (n, t) => `${n}, kadroda sana yer açıldı! ${t} saatine kadar cevap ver.`,
+    accept: 'Kabul et', decline: 'Reddet',
+    ok_going: 'Kadrodasın! Görüşmek üzere ⚽',
+    ok_waiting: 'Kadro dolu, yedek listedesin. Yer açılırsa haber veririz.',
+    ok_withdrawn: 'Listeden çıkarıldın.',
+    ok_accepted: 'Harika, kadrodasın! ⚽',
+    ok_declined: 'Tamam, yer sıradaki kişiye geçti.',
+    err_closed: 'Kayıtlar kapandı.', err_bad_name: 'Lütfen geçerli bir isim yaz.',
+    err_bad_email: 'E-posta adresi geçersiz.', err_duplicate: 'Bu isim zaten listede.',
+    err_started: 'Maç başladı, artık değişiklik yapılamaz.', err_not_found: 'Kayıt bulunamadı.',
+    err_offer_gone: 'Teklifin süresi dolmuş.', err_bad_pin: 'Yanlış PIN.', err_generic: 'Bir hata oluştu, tekrar dene.',
+    rulesTitle: 'Nasıl çalışır?',
+    rules: `<li>Kadroda en fazla <b>20</b> kişi var. Sonrası yedek listeye girer.</li>
+      <li>Yıllık aidatını ödeyenler önceliklidir. Kadro doluyken aidatlı biri kayıt olursa, aidatsız son kişi yedek listenin başına geçer.</li>
+      <li>Biri çekilirse yedek listedeki ilk kişiye yer teklif edilir (e-posta ile). Süresinde cevap gelmezse sıradakine geçer.</li>
+      <li>Sadece kendi telefonundan kendi kaydını silebilirsin. Sorun olursa organizatöre yaz.</li>
+      <li>Sistem güvene dayalıdır – dürüst olalım 🤝</li>`,
+  },
+  no: {
+    locale: 'nb-NO',
+    subtitle: 'Fredagsfotball · påmeldingsliste',
+    meet: 'Oppmøte', kickoff: 'Avspark', deadline: 'Frist', deadlineVal: 'Fredag 16:00',
+    nameLabel: 'Fullt navn',
+    paidLabel: 'Jeg har betalt årsavgift',
+    emailLabel: 'E-post (valgfritt)',
+    emailHint: 'Står du på venteliste, sier vi fra når det blir ledig plass.',
+    comeBtn: 'Kommer ⚽',
+    closed: 'Påmeldingen for denne uken er stengt (fredag 16:00).',
+    squad: 'Påmeldt', waitlist: 'Venteliste', empty: 'Ingen ennå',
+    paid: 'Betalt ✓', you: 'deg', offered: 'venter på svar',
+    withdraw: 'Meld av',
+    confirmWithdraw: n => `Melde av ${n}?`,
+    offerText: (n, t) => `${n}, det har blitt ledig plass til deg! Svar innen ${t}.`,
+    accept: 'Takk ja', decline: 'Takk nei',
+    ok_going: 'Du er påmeldt! Sees ⚽',
+    ok_waiting: 'Fullt – du står på ventelisten. Vi sier fra hvis det blir plass.',
+    ok_withdrawn: 'Du er meldt av.',
+    ok_accepted: 'Topp, du er med! ⚽',
+    ok_declined: 'Ok, plassen går videre til nestemann.',
+    err_closed: 'Påmeldingen er stengt.', err_bad_name: 'Skriv inn et gyldig navn.',
+    err_bad_email: 'Ugyldig e-postadresse.', err_duplicate: 'Dette navnet står allerede på listen.',
+    err_started: 'Kampen har startet, endringer er ikke mulig.', err_not_found: 'Fant ikke påmeldingen.',
+    err_offer_gone: 'Tilbudet har gått ut.', err_bad_pin: 'Feil PIN.', err_generic: 'Noe gikk galt, prøv igjen.',
+    rulesTitle: 'Slik fungerer det',
+    rules: `<li>Maks <b>20</b> spillere. Resten havner på venteliste.</li>
+      <li>De som har betalt årsavgift har prioritet. Melder en betalende seg på når det er fullt, flyttes sist påmeldte som ikke har betalt øverst på ventelisten.</li>
+      <li>Melder noen seg av, får førstemann på ventelisten tilbud om plassen (på e-post). Svarer de ikke i tide, går den videre.</li>
+      <li>Du kan bare melde av deg selv fra din egen telefon. Ta kontakt med arrangør ved problemer.</li>
+      <li>Systemet er tillitsbasert – vær ærlig 🤝</li>`,
+  },
+};
+
+let lang = localStorage.getItem('dgfk_lang') || 'tr';
+let mine = JSON.parse(localStorage.getItem('dgfk_mine') || '{}');
+let state = null;
+const isAdmin = new URLSearchParams(location.search).has('admin');
+const $ = s => document.querySelector(s);
+const t = k => I18N[lang][k];
+
+function saveMine() { localStorage.setItem('dgfk_mine', JSON.stringify(mine)); }
+
+async function api(path, body) {
+  const res = await fetch('/api/' + path, body
+    ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }
+    : { cache: 'no-store' });
+  const data = await res.json().catch(() => ({ error: 'generic' }));
+  if (!res.ok) throw new Error(data.error || 'generic');
+  return data;
+}
+
+function flash(msg, err = false) {
+  const el = $('#flash');
+  el.textContent = msg; el.hidden = false; el.classList.toggle('err', err);
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  clearTimeout(flash.tm); flash.tm = setTimeout(() => (el.hidden = true), 7000);
+}
+const errMsg = e => t('err_' + e.message) || t('err_generic');
+
+function applyLang() {
+  document.documentElement.lang = lang === 'no' ? 'nb' : 'tr';
+  document.querySelectorAll('[data-t]').forEach(el => (el.textContent = t(el.dataset.t)));
+  document.querySelectorAll('[data-t-html]').forEach(el => (el.innerHTML = t(el.dataset.tHtml)));
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  render();
+}
+
+const fmtTime = ms => new Intl.DateTimeFormat(t('locale'), { timeZone: 'Europe/Oslo', weekday: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
+
+function row(p) {
+  const li = document.createElement('li');
+  if (mine[p.id]) li.classList.add('me');
+  const nm = document.createElement('span');
+  nm.className = 'nm'; nm.textContent = p.name;
+  li.append(nm);
+  const badge = (cls, txt) => { const b = document.createElement('span'); b.className = 'badge ' + cls; b.textContent = txt; li.append(b); };
+  if (p.paid) badge('paid', t('paid'));
+  if (p.status === 'offered') badge('offer', t('offered'));
+  if (mine[p.id]) {
+    badge('you', t('you'));
+    const b = document.createElement('button');
+    b.className = 'mini x'; b.textContent = t('withdraw');
+    b.onclick = () => withdraw(p);
+    li.append(b);
+  }
+  if (isAdmin && sessionStorage.getItem('dgfk_pin')) {
+    const tp = document.createElement('button');
+    tp.className = 'mini'; tp.textContent = '€'; tp.title = 'toggle paid';
+    tp.onclick = () => admin('togglePaid', p.id);
+    const rm = document.createElement('button');
+    rm.className = 'mini x'; rm.textContent = '✕'; rm.title = 'remove';
+    rm.onclick = () => confirm(`Remove ${p.name}?`) && admin('remove', p.id);
+    li.append(tp, rm);
+  }
+  return li;
+}
+
+function fill(list, people) {
+  list.replaceChildren();
+  if (!people.length) {
+    const li = document.createElement('li'); li.className = 'empty'; li.textContent = t('empty'); list.append(li);
+  } else people.forEach(p => list.append(row(p)));
+}
+
+function render() {
+  if (!state) return;
+  const d = new Date(state.start);
+  $('#matchDate').textContent = new Intl.DateTimeFormat(t('locale'), { timeZone: 'Europe/Oslo', weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+  $('#squadCount').textContent = `${state.squad.length}/${state.max}`;
+  $('#waitCount').textContent = state.waiting.length ? `(${state.waiting.length})` : '';
+  fill($('#squad'), state.squad);
+  fill($('#waiting'), state.waiting);
+  $('#signup').hidden = !state.open;
+  $('#closed').hidden = state.open;
+
+  const offers = $('#offers');
+  offers.replaceChildren();
+  for (const p of state.squad.filter(p => p.status === 'offered' && mine[p.id])) {
+    const box = document.createElement('div');
+    box.className = 'offer-box';
+    const msg = document.createElement('p');
+    msg.textContent = t('offerText')(p.name, fmtTime(p.offerExpires));
+    const btns = document.createElement('div'); btns.className = 'btns';
+    const y = document.createElement('button'); y.className = 'yes'; y.textContent = t('accept'); y.onclick = () => respond('accept', p.id, mine[p.id]);
+    const n = document.createElement('button'); n.className = 'no'; n.textContent = t('decline'); n.onclick = () => respond('decline', p.id, mine[p.id]);
+    btns.append(y, n); box.append(msg, btns); offers.append(box);
+  }
+}
+
+async function load() {
+  try { state = await api('state'); render(); } catch (e) { /* prøver igjen */ }
+}
+
+async function withdraw(p) {
+  if (!confirm(t('confirmWithdraw')(p.name))) return;
+  try {
+    await api('withdraw', { id: p.id, token: mine[p.id] });
+    delete mine[p.id]; saveMine();
+    flash(t('ok_withdrawn')); load();
+  } catch (e) { flash(errMsg(e), true); }
+}
+
+async function respond(action, id, token) {
+  try {
+    await api(action, { id, token });
+    if (action === 'decline') { delete mine[id]; saveMine(); }
+    flash(t(action === 'accept' ? 'ok_accepted' : 'ok_declined'));
+  } catch (e) { flash(errMsg(e), true); }
+  load();
+}
+
+async function admin(action, id) {
+  try { await api('admin', { pin: sessionStorage.getItem('dgfk_pin'), action, id }); }
+  catch (e) { flash(errMsg(e), true); if (e.message === 'bad_pin') sessionStorage.removeItem('dgfk_pin'); }
+  load();
+}
+
+$('#signup').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const f = ev.target, btn = f.querySelector('button');
+  btn.disabled = true;
+  try {
+    const r = await api('signup', { name: f.name.value, paid: f.paid.checked, email: f.email.value, lang });
+    mine[r.id] = r.token; saveMine();
+    localStorage.setItem('dgfk_last', JSON.stringify({ name: f.name.value, email: f.email.value, paid: f.paid.checked }));
+    flash(t(r.status === 'going' ? 'ok_going' : 'ok_waiting'));
+    await load();
+  } catch (e) { flash(errMsg(e), true); }
+  btn.disabled = false;
+});
+
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
+  lang = b.dataset.lang; localStorage.setItem('dgfk_lang', lang); applyLang();
+}));
+
+// Husk navn/e-post fra forrige uke
+try {
+  const last = JSON.parse(localStorage.getItem('dgfk_last') || 'null');
+  if (last) { const f = $('#signup'); f.name.value = last.name || ''; f.email.value = last.email || ''; f.paid.checked = !!last.paid; }
+} catch {}
+
+if (isAdmin) {
+  $('#adminBox').hidden = false;
+  $('#pin').value = sessionStorage.getItem('dgfk_pin') || '';
+  $('#pin').addEventListener('change', e => { sessionStorage.setItem('dgfk_pin', e.target.value); render(); });
+}
+
+// Lenker fra e-post: /?a=accept&id=..&t=..
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const a = q.get('a'), id = q.get('id'), tok = q.get('t');
+  if ((a === 'accept' || a === 'decline') && id && tok) {
+    mine[id] = tok; saveMine();
+    history.replaceState(null, '', location.pathname);
+    await respond(a, Number(id), tok);
+  }
+})();
+
+applyLang();
+load();
+setInterval(load, 20000);

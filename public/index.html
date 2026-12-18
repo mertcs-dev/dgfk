@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drammen Gençliği Futbol Kulübü</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="lang" role="group" aria-label="Dil / Språk">
+    <button data-lang="tr">TR</button><button data-lang="no">NO</button>
+  </div>
+
+  <header>
+    <div class="crest">DGFK</div>
+    <h1>Drammen Gençliği Futbol Kulübü</h1>
+    <p class="sub" data-t="subtitle"></p>
+  </header>
+
+  <main>
+    <section class="card match">
+      <div class="date" id="matchDate"></div>
+      <dl class="times">
+        <div><dt data-t="meet"></dt><dd>19:45</dd></div>
+        <div><dt data-t="kickoff"></dt><dd>20:00</dd></div>
+        <div><dt data-t="deadline"></dt><dd data-t="deadlineVal"></dd></div>
+      </dl>
+    </section>
+
+    <div id="offers"></div>
+    <div id="flash" class="flash" hidden></div>
+
+    <section class="card" id="formCard">
+      <form id="signup" autocomplete="on">
+        <label class="field">
+          <span data-t="nameLabel"></span>
+          <input name="name" required minlength="2" maxlength="40" autocomplete="name">
+        </label>
+        <label class="check">
+          <input type="checkbox" name="paid">
+          <span data-t="paidLabel"></span>
+        </label>
+        <label class="field">
+          <span data-t="emailLabel"></span>
+          <input name="email" type="email" autocomplete="email">
+          <small data-t="emailHint"></small>
+        </label>
+        <button type="submit" class="go" data-t="comeBtn"></button>
+      </form>
+      <p id="closed" class="closed" data-t="closed" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2><span data-t="squad"></span> <span class="count" id="squadCount"></span></h2>
+      <ol id="squad" class="list"></ol>
+    </section>
+
+    <section class="card">
+      <h2><span data-t="waitlist"></span> <span class="count" id="waitCount"></span></h2>
+      <ol id="waiting" class="list"></ol>
+    </section>
+
+    <section class="card rules">
+      <h2 data-t="rulesTitle"></h2>
+      <ul data-t-html="rules"></ul>
+    </section>
+
+    <section class="card admin" id="adminBox" hidden>
+      <label class="field"><span>Admin PIN</span><input id="pin" type="password" inputmode="numeric"></label>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

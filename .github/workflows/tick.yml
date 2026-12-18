@@ -1,0 +1,14 @@
+# Sjekker hvert 10. minutt om tilbud om plass har gått ut, slik at nestemann
+# på ventelisten får e-post selv om ingen åpner siden.
+# Krever repo-variabelen SITE_URL (Settings → Secrets and variables → Actions → Variables).
+name: tick
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    if: ${{ vars.SITE_URL != '' }}
+    steps:
+      - run: curl -fsS "${{ vars.SITE_URL }}/api/tick" > /dev/null
