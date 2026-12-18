@@ -119,3 +119,6 @@ button { font: inherit; cursor: pointer; }
 
 .rules ul { margin: 0; padding-left: 20px; color: #33443b; }
 .rules li { margin: 4px 0; }
+
+.test-mail { display: flex; gap: 8px; margin-top: 10px; }
+.test-mail input { flex: 1; }

@@ -115,8 +115,38 @@ const T = {
 };
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
+// Sender én e-post. Gmail (Google Apps Script) brukes hvis det er satt opp, ellers Brevo.
+async function sendOne(env, to, toName, subject, html) {
+  try {
+    if (env.GMAIL_SCRIPT_URL && env.GMAIL_SCRIPT_SECRET) {
+      const r = await fetch(env.GMAIL_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'content-type': 'text/plain' },
+        body: JSON.stringify({ secret: env.GMAIL_SCRIPT_SECRET, to, subject, html, name: env.MAIL_FROM_NAME || 'DGFK' }),
+      });
+      const out = await r.json().catch(() => ({}));
+      return { ok: !!out.ok, error: out.error || (r.ok ? null : 'http_' + r.status) };
+    }
+    if (env.BREVO_API_KEY && env.MAIL_FROM) {
+      const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          sender: { name: env.MAIL_FROM_NAME || 'DGFK', email: env.MAIL_FROM },
+          to: [{ email: to, name: toName }],
+          subject, htmlContent: html,
+        }),
+      });
+      return { ok: r.ok, error: r.ok ? null : 'http_' + r.status };
+    }
+    return { ok: false, error: 'not_configured' };
+  } catch (err) {
+    console.log('mail error', err);
+    return { ok: false, error: 'exception' };
+  }
+}
+
 async function sendMails(env, origin, mails) {
-  if (!env.BREVO_API_KEY || !env.MAIL_FROM) return;
   for (const { kind, e } of mails) {
     if (!e.email) continue;
     const t = T[e.lang] || T.tr;
@@ -130,17 +160,7 @@ async function sendMails(env, origin, mails) {
     } else {
       subject = t.expiredSubj; html = t.expired(e, origin);
     }
-    try {
-      await fetch('https://api.brevo.com/v3/smtp/email', {
-        method: 'POST',
-        headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          sender: { name: env.MAIL_FROM_NAME || 'DGFK', email: env.MAIL_FROM },
-          to: [{ email: e.email, name: e.name }],
-          subject, htmlContent: html,
-        }),
-      });
-    } catch (err) { console.log('mail error', err); }
+    await sendOne(env, e.email, e.name, subject, html);
   }
 }
 
@@ -238,6 +258,13 @@ export async function onRequest(ctx) {
       if (body.action === 'remove') {
         await setStatus(env, id, 'out', 'removed');
         await fill(env, wk, now, mails);
+      } else if (body.action === 'testEmail') {
+        const to = String(body.to || '').trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { res = fail('bad_email'); break; }
+        const r = await sendOne(env, to, 'DGFK', '⚽ DGFK test',
+          `<p>Test OK ✅ – e-postvarsler fra ${esc(url.origin)} fungerer.</p>`);
+        res = r.ok ? { ok: true } : fail('mail_' + (r.error || 'failed'), 502);
+        break;
       } else if (body.action === 'togglePaid') {
         await env.DB.prepare('UPDATE entries SET paid = 1 - paid WHERE id = ?').bind(id).run();
       }

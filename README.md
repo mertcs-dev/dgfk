@@ -19,10 +19,27 @@ Påmeldingsside for Drammen Gençliği Futbol Kulübü. Siden er på tyrkisk, og
 4. **Settings → Variables and Secrets**: legg til `ADMIN_PIN` (type *Secret*).
 5. Kjør **Deployments → Retry deployment** slik at innstillingene trer i kraft.
 
-### E-postvarsler (valgfritt)
-1. Lag en gratis konto på brevo.com (300 e-poster per dag). Verifiser avsenderadressen under *Senders*, og lag en API-nøkkel.
-2. Legg inn variablene i Pages: `BREVO_API_KEY` (Secret), `MAIL_FROM` (den verifiserte adressen) og eventuelt `MAIL_FROM_NAME`.
-3. For at fristene skal gå ut i tide selv om ingen besøker siden: i GitHub-repoet, gå til Settings → Secrets and variables → Actions → **Variables** og legg til `SITE_URL` = `https://dgfk.pages.dev`.
+### E-postvarsler med Gmail (anbefalt)
+E-postene sendes fra Gmail-kontoen som eier skriptet. Grensen er rundt 100 e-poster per dag.
+1. Logg inn på Google-kontoen e-postene skal sendes fra, og gå til script.google.com → **New project**.
+2. Slett innholdet og lim inn alt fra `gmail-script/Code.gs`. Bytt `BYTT-MEG-UT` med en lang, tilfeldig tekst (det hemmelige ordet). Lagre.
+3. Velg funksjonen `authorize` øverst og trykk **Run**. Gi tilgang (Advanced → Go to … → Allow).
+4. **Deploy → New deployment →** tannhjul → **Web app**. Execute as: **Me**. Who has access: **Anyone**. Trykk **Deploy** og kopier URL-en (slutter på `/exec`).
+5. I Cloudflare (dgfk → Settings → Variables and Secrets):
+   - `GMAIL_SCRIPT_URL` = URL-en fra steg 4 (Secret)
+   - `GMAIL_SCRIPT_SECRET` = det hemmelige ordet fra steg 2 (Secret)
+   - `MAIL_FROM_NAME` = `DGFK` (Text, valgfritt)
+6. **Deployments → … → Retry deployment.**
+7. Test: åpne `https://dgfk.pages.dev/?admin`, skriv inn PIN, skriv en e-postadresse ved «Test e-post» og trykk på knappen.
+
+Endrer du skriptet senere, må du gå til **Deploy → Manage deployments → Edit → New version**. Ellers brukes den gamle versjonen.
+
+### E-postvarsler med Brevo (alternativ)
+Brukes bare hvis Gmail-variablene ikke er satt. Krever en godkjent Brevo-konto:
+`BREVO_API_KEY` (Secret) og `MAIL_FROM` (verifisert avsender).
+
+### Tilbud som går ut i tide
+I GitHub-repoet: Settings → Secrets and variables → Actions → **Variables** → `SITE_URL` = `https://dgfk.pages.dev`.
 
 ## Lokal testing
 ```bash

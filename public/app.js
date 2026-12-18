@@ -89,7 +89,7 @@ function flash(msg, err = false) {
   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   clearTimeout(flash.tm); flash.tm = setTimeout(() => (el.hidden = true), 7000);
 }
-const errMsg = e => t('err_' + e.message) || t('err_generic');
+const errMsg = e => t('err_' + e.message) || (e.message.startsWith('mail_') ? 'E-post: ' + e.message : t('err_generic'));
 
 function applyLang() {
   document.documentElement.lang = lang === 'no' ? 'nb' : 'tr';
@@ -217,6 +217,12 @@ if (isAdmin) {
   $('#adminBox').hidden = false;
   $('#pin').value = sessionStorage.getItem('dgfk_pin') || '';
   $('#pin').addEventListener('change', e => { sessionStorage.setItem('dgfk_pin', e.target.value); render(); });
+  $('#testBtn').addEventListener('click', async () => {
+    try {
+      await api('admin', { pin: sessionStorage.getItem('dgfk_pin'), action: 'testEmail', to: $('#testTo').value });
+      flash('✅ ' + $('#testTo').value);
+    } catch (e) { flash(errMsg(e), true); }
+  });
 }
 
 // Lenker fra e-post: /?a=accept&id=..&t=..
