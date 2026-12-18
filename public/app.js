@@ -29,7 +29,7 @@ const I18N = {
       <li>Yıllık aidatını ödeyenler önceliklidir. Kadro doluyken aidatlı biri kayıt olursa, aidatsız son kişi yedek listenin başına geçer.</li>
       <li>Biri çekilirse yedek listedeki ilk kişiye yer teklif edilir (e-posta ile). Süresinde cevap gelmezse sıradakine geçer.</li>
       <li>Sadece kendi telefonundan kendi kaydını silebilirsin. Sorun olursa organizatöre yaz.</li>
-      <li>Sistem güvene dayalıdır: sadece kendin için kayıt ol, başkasını kaydetme ya da listeden çıkarma. Dürüst olalım 🤝</li>`,
+      <li><b>Sistem şimdilik güvene dayalıdır.</b> Aidat ödeyenlerin listesi hazır olana kadar «Yıllık aidatımı ödedim» kutusunu sadece gerçekten ödediysen işaretle. Ayrıca sadece kendin için kayıt ol, başkasını kaydetme ya da listeden çıkarma. Dürüst olalım 🤝</li>`,
   },
   no: {
     locale: 'nb-NO',
@@ -61,7 +61,7 @@ const I18N = {
       <li>De som har betalt årsavgift har prioritet. Melder en betalende seg på når det er fullt, flyttes sist påmeldte som ikke har betalt øverst på ventelisten.</li>
       <li>Melder noen seg av, får førstemann på ventelisten tilbud om plassen (på e-post). Svarer de ikke i tide, går den videre.</li>
       <li>Du kan bare melde av deg selv fra din egen telefon. Ta kontakt med arrangør ved problemer.</li>
-      <li>Systemet er tillitsbasert: meld bare på og av deg selv, ikke andre. Vær ærlig 🤝</li>`,
+      <li><b>Systemet er foreløpig tillitsbasert.</b> Inntil vi har en liste over hvem som har betalt, kryss bare av for «Jeg har betalt årsavgift» hvis du faktisk har betalt. Meld også bare på og av deg selv, ikke andre. Vær ærlig 🤝</li>`,
   },
 };
 
