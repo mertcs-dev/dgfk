@@ -1,8 +1,7 @@
 // Drammen Gençliği Futbol Kulübü – påmeldings-API (Cloudflare Pages Functions + D1)
 
 const MAX = 20;                       // plasser i troppen
-const OFFER_MS = 3 * 3600e3;          // svarfrist på tilbud om plass (vanlig)
-const OFFER_MS_FRIDAY = 45 * 60e3;    // svarfrist på selve fredagen
+const OFFER_MS = 30 * 60e3;           // svarfrist på tilbud om plass: 30 minutter
 
 const SCHEMA = `CREATE TABLE IF NOT EXISTS entries (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -82,8 +81,7 @@ async function fill(env, wk, now, mails) {
   const rows = await rowsFor(env, wk.key);
   let taken = rows.filter(r => r.status === 'going' || r.status === 'offered').length;
   const waiting = rows.filter(r => r.status === 'waiting').sort(order);
-  const win = now >= wk.dayStart ? OFFER_MS_FRIDAY : OFFER_MS;
-  const expires = Math.min(now + win, wk.offerCutoff);
+  const expires = Math.min(now + OFFER_MS, wk.offerCutoff);
   for (const w of waiting) {
     if (taken >= MAX) break;
     await setStatus(env, w.id, 'offered', null, expires);
