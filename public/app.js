@@ -34,12 +34,12 @@ const I18N = {
     err_offer_gone: 'Teklifin süresi dolmuş.', err_season_over: 'Sezon bitti.',
     seasonOver: 'Sezon bitti', seasonOverMsg: 'Bu sezonun maçları bitti. Yeni tarihler yakında burada olacak.', err_bad_pin: 'Yanlış PIN.', err_generic: 'Bir hata oluştu, tekrar dene.',
     rulesTitle: 'Nasıl çalışır?',
-    rules: `<li>Kadroda en fazla <b>20</b> kişi var. Sonrası yedek listeye girer.</li>
-      <li>Yıllık aidatını ödeyenler önceliklidir. Kadro doluyken aidatlı biri kayıt olursa, aidatsız son kişi yedek listenin başına geçer.</li>
+    rules: `<li>Kadroda <b>en fazla 20 kişi</b> var. Sonrası yedek listeye girer.</li>
+      <li><b>Yıllık aidatını ödeyenler önceliklidir.</b> Kadro doluyken aidatlı biri kayıt olursa, aidatsız son kişi yedek listenin başına geçer.</li>
       <li>Biri çekilirse yedek listedeki ilk kişiye yer teklif edilir. Yer otomatik verilmez: <b>sayfaya girip «Kabul et»e basman gerekir.</b> Cevap süresi normalde <b>3 saat</b>, cuma günü <b>45 dakika</b> (en geç cuma 19:15). Süresinde kabul etmezsen yer sıradaki kişiye geçer.</li>
-      <li>Yer açıldığında bildirim istiyorsan kayıt olurken e-postanı da yaz. Yazmazsan sayfayı kendin kontrol etmen gerekir.</li>
-      <li>Gelemeyeceksen adının yanındaki «Gelemiyorum»a bas. Bunu herhangi bir telefondan yapabilirsin. <b>Sadece kendi kaydını sil!</b> Kimin ne zaman çıktığı «Çekilenler» listesinde görünür ve yanlışlıkla çıkarılan kişiyi organizatör geri ekleyebilir.</li>
-      <li><b>Sistem güvene dayalıdır.</b> Aidat ödeyenler sayfanın altındaki listede. «Yıllık aidatımı ödedim» kutusunu sadece adın o listedeyse işaretle – herkes listeyi görüp kontrol edebilir. Ayrıca sadece kendin için kayıt ol, başkasını kaydetme ya da listeden çıkarma. Dürüst olalım 🤝</li>`,
+      <li>Yer açıldığında <b>bildirim istiyorsan kayıt olurken e-postanı da yaz.</b> Yazmazsan sayfayı kendin kontrol etmen gerekir.</li>
+      <li>Gelemeyeceksen adının yanındaki <b>«Gelemiyorum»a bas.</b> Kolaylık olsun diye sayfa her telefon ve tarayıcıdan kullanılabiliyor, ama bu <b>başkalarının da seni çıkarabileceği</b> anlamına geliyor. Bu yüzden güven önemli: <b>sadece kendi kaydını sil!</b> Kimin ne zaman çıktığı «Çekilenler» listesinde görünür ve yanlışlıkla çıkarılan kişiyi organizatör geri ekleyebilir.</li>
+      <li><b>Sistem güvene dayalıdır.</b> Aidat ödeyenler sayfanın altındaki listede. «Yıllık aidatımı ödedim» kutusunu <b>sadece adın o listedeyse işaretle</b> – herkes listeyi görüp kontrol edebilir. Ayrıca sadece kendin için kayıt ol, başkasını kaydetme ya da listeden çıkarma. Dürüst olalım 🤝</li>`,
   },
   no: {
     locale: 'nb-NO',
@@ -76,12 +76,12 @@ const I18N = {
     err_offer_gone: 'Tilbudet har gått ut.', err_season_over: 'Sesongen er over.',
     seasonOver: 'Sesongen er over', seasonOverMsg: 'Sesongens kamper er ferdige. Nye datoer kommer her snart.', err_bad_pin: 'Feil PIN.', err_generic: 'Noe gikk galt, prøv igjen.',
     rulesTitle: 'Slik fungerer det',
-    rules: `<li>Maks <b>20</b> spillere. Resten havner på venteliste.</li>
-      <li>De som har betalt årsavgift har prioritet. Melder en betalende seg på når det er fullt, flyttes sist påmeldte som ikke har betalt øverst på ventelisten.</li>
+    rules: `<li><b>Maks 20 spillere.</b> Resten havner på venteliste.</li>
+      <li><b>De som har betalt årsavgift har prioritet.</b> Melder en betalende seg på når det er fullt, flyttes sist påmeldte som ikke har betalt øverst på ventelisten.</li>
       <li>Melder noen seg av, får førstemann på ventelisten tilbud om plassen. Du får den ikke automatisk: <b>du må inn på siden og trykke «Takk ja».</b> Svarfristen er vanligvis <b>3 timer</b>, og <b>45 minutter</b> på fredager (senest fredag 19:15). Godtar du ikke i tide, går plassen videre til nestemann.</li>
-      <li>Vil du ha beskjed når du får tilbud om plass, skriv inn e-posten din når du melder deg på. Ellers må du sjekke siden selv.</li>
-      <li>Kan du ikke komme, trykk «Meld av» ved navnet ditt. Det kan du gjøre fra hvilken som helst telefon. <b>Meld bare av deg selv!</b> Hvem som er meldt av og når, vises i listen «Meldt av», og arrangøren kan legge til igjen noen som er meldt av ved en feil.</li>
-      <li><b>Systemet er tillitsbasert.</b> De som har betalt står på listen nederst på siden. Kryss bare av for «Jeg har betalt årsavgift» hvis navnet ditt står der – alle kan se og sjekke listen. Meld også bare på og av deg selv, ikke andre. Vær ærlig 🤝</li>`,
+      <li>Vil du ha <b>beskjed når du får tilbud om plass, skriv inn e-posten din</b> når du melder deg på. Ellers må du sjekke siden selv.</li>
+      <li>Kan du ikke komme, <b>trykk «Meld av» ved navnet ditt.</b> For enkelhets skyld fungerer siden fra hvilken som helst telefon og nettleser, men det betyr også at <b>andre kan melde deg av.</b> Derfor er tillit viktig: <b>meld bare av deg selv!</b> Hvem som er meldt av og når, vises i listen «Meldt av», og arrangøren kan legge til igjen noen som er meldt av ved en feil.</li>
+      <li><b>Systemet er tillitsbasert.</b> De som har betalt står på listen nederst på siden. Kryss <b>bare av for «Jeg har betalt årsavgift» hvis navnet ditt står der</b> – alle kan se og sjekke listen. Meld også bare på og av deg selv, ikke andre. Vær ærlig 🤝</li>`,
   },
 };
 
