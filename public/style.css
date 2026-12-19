@@ -75,7 +75,7 @@ h2 { margin: 0 0 10px; font-size: 18px; display: flex; align-items: baseline; ga
   background:
     radial-gradient(ellipse at 0% 0%, rgba(124,58,237,.75), transparent 60%),
     radial-gradient(ellipse at 100% 0%, rgba(37,99,235,.75), transparent 60%),
-    repeating-linear-gradient(90deg, #0f3346 0 44px, #0d2c3d 44px 88px);
+    repeating-linear-gradient(180deg, #0f3346 0 34px, #0d2c3d 34px 68px);
   border: 1px solid rgba(199,210,254,.55);
   box-shadow: 0 0 0 1px rgba(124,58,237,.35), 0 0 40px rgba(124,58,237,.45), 0 10px 40px rgba(0,0,0,.4);
 }
@@ -152,7 +152,7 @@ button { font: inherit; cursor: pointer; }
 }
 .match { display: grid; gap: 0; }
 .season { margin-top: 40px; }
-/* Midtlinja på banen skiller «neste kamp» og datolista: vannrett på mobil, loddrett på bred skjerm */
+/* Banen ligger på tvers: midtlinja er selve skillet mellom «neste kamp» og datolista */
 .season { position: relative; }
 .season::before, .season::after { content: ''; position: absolute; pointer-events: none; }
 .season::before { left: -19px; right: -19px; top: -21px; height: 2px; background: rgba(224,231,255,.5); }
@@ -162,16 +162,6 @@ button { font: inherit; cursor: pointer; }
 }
 .season ol, .season-title { position: relative; z-index: 1; }
 .match > :not(.season) { position: relative; z-index: 1; }
-@media (min-width: 600px) {
-  .match { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; column-gap: 40px; row-gap: 0; }
-  .match > :not(.season) { grid-column: 1; }
-  .season { grid-column: 2; grid-row: 1 / -1; align-self: stretch; margin-top: 0; }
-  .season::before { left: -21px; top: -19px; bottom: -19px; right: auto; width: 2px; height: auto; }
-  .season::after { left: -20px; top: 50%; }
-  .times { grid-template-columns: 1fr; gap: 6px; }
-  .times div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 7px 10px; }
-  .times dd { margin: 0; font-size: 16px; white-space: nowrap; }
-}
 .season-title { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #c7d2fe; margin-bottom: 8px; }
 .season ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .season li {
