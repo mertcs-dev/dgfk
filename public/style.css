@@ -75,7 +75,7 @@ h2 { margin: 0 0 10px; font-size: 18px; display: flex; align-items: baseline; ga
   background:
     radial-gradient(ellipse at 0% 0%, rgba(124,58,237,.75), transparent 60%),
     radial-gradient(ellipse at 100% 0%, rgba(37,99,235,.75), transparent 60%),
-    repeating-linear-gradient(180deg, #0f3346 0 34px, #0d2c3d 34px 68px);
+    #0e2f41;
   border: 1px solid rgba(199,210,254,.55);
   box-shadow: 0 0 0 1px rgba(124,58,237,.35), 0 0 40px rgba(124,58,237,.45), 0 10px 40px rgba(0,0,0,.4);
 }
