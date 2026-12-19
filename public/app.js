@@ -2,7 +2,7 @@ const I18N = {
   tr: {
     locale: 'tr-TR',
     subtitle: 'Cuma futbolu · kayıt listesi',
-    nextMatch: 'Sonraki maç', seasonTitle: 'Sezon programı · Cuma 20:00–21:30',
+    nextMatch: 'Sonraki maç', seasonTitle: 'Gelecek maçlar',
     meet: 'Buluşma', kickoff: 'Maç', deadline: 'Kayıt son', deadlineVal: 'Cuma 16:00',
     nameLabel: 'Adın',
     nameHint: '(Grupta seninle aynı isimde biri varsa soyadını veya ikinci adını da ekle, ör. «Mert G».)',
@@ -43,7 +43,7 @@ const I18N = {
   no: {
     locale: 'nb-NO',
     subtitle: 'Fredagsfotball · påmeldingsliste',
-    nextMatch: 'Neste kamp', seasonTitle: 'Terminliste · fredager 20:00–21:30',
+    nextMatch: 'Neste kamp', seasonTitle: 'Kommende kamper',
     meet: 'Oppmøte', kickoff: 'Kamp', deadline: 'Frist', deadlineVal: 'Fredag 16:00',
     nameLabel: 'Navn',
     nameHint: '(Har noen i gruppa samme navn som deg, legg til mellomnavn eller etternavn, f.eks. «Mert G».)',
@@ -164,12 +164,13 @@ function render() {
   $('.next-label').hidden = !!state.seasonOver;
   const ol = $('#season');
   ol.replaceChildren();
-  for (const k of state.season || []) {
+  const upcoming = state.seasonOver ? [] : (state.season || []).filter(k => k >= state.week);
+  $('.season').hidden = !upcoming.length;
+  for (const k of upcoming) {
     const [y, m, d] = k.split('-').map(Number);
     const li = document.createElement('li');
     li.textContent = new Intl.DateTimeFormat(t('locale'), { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(Date.UTC(y, m - 1, d)));
     if (k === state.week) li.className = 'cur';
-    else if (state.seasonOver || k < state.week) li.className = 'past';
     ol.append(li);
   }
   $('#closed').textContent = t(state.seasonOver ? 'seasonOverMsg' : 'closed');
