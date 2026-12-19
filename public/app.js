@@ -27,7 +27,7 @@ const I18N = {
     rulesTitle: 'Nasıl çalışır?',
     rules: `<li>Kadroda en fazla <b>20</b> kişi var. Sonrası yedek listeye girer.</li>
       <li>Yıllık aidatını ödeyenler önceliklidir. Kadro doluyken aidatlı biri kayıt olursa, aidatsız son kişi yedek listenin başına geçer.</li>
-      <li>Biri çekilirse yedek listedeki ilk kişiye yer teklif edilir (sitede ve e-posta ile). <b>30 dakika</b> içinde cevap vermezse yer sıradaki kişiye geçer.</li>
+      <li>Biri çekilirse yedek listedeki ilk kişiye yer teklif edilir (sitede ve e-posta ile). Cevap süresi normalde <b>3 saat</b>, cuma günü <b>45 dakika</b> (en geç cuma 19:15). Süresinde cevap gelmezse yer sıradaki kişiye geçer.</li>
       <li>Sadece kendi telefonundan kendi kaydını silebilirsin. Sorun olursa organizatöre yaz.</li>
       <li><b>Sistem şimdilik güvene dayalıdır.</b> Aidat ödeyenlerin listesi hazır olana kadar «Yıllık aidatımı ödedim» kutusunu sadece gerçekten ödediysen işaretle. Ayrıca sadece kendin için kayıt ol, başkasını kaydetme ya da listeden çıkarma. Dürüst olalım 🤝</li>`,
   },
@@ -59,7 +59,7 @@ const I18N = {
     rulesTitle: 'Slik fungerer det',
     rules: `<li>Maks <b>20</b> spillere. Resten havner på venteliste.</li>
       <li>De som har betalt årsavgift har prioritet. Melder en betalende seg på når det er fullt, flyttes sist påmeldte som ikke har betalt øverst på ventelisten.</li>
-      <li>Melder noen seg av, får førstemann på ventelisten tilbud om plassen (på siden og på e-post). Svarer de ikke innen <b>30 minutter</b>, går plassen videre til nestemann.</li>
+      <li>Melder noen seg av, får førstemann på ventelisten tilbud om plassen (på siden og på e-post). Svarfristen er vanligvis <b>3 timer</b>, og <b>45 minutter</b> på fredager (senest fredag 19:15). Svarer de ikke i tide, går plassen videre til nestemann.</li>
       <li>Du kan bare melde av deg selv fra din egen telefon. Ta kontakt med arrangør ved problemer.</li>
       <li><b>Systemet er foreløpig tillitsbasert.</b> Inntil vi har en liste over hvem som har betalt, kryss bare av for «Jeg har betalt årsavgift» hvis du faktisk har betalt. Meld også bare på og av deg selv, ikke andre. Vær ærlig 🤝</li>`,
   },

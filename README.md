@@ -5,7 +5,7 @@ Påmeldingsside for Drammen Gençliği Futbol Kulübü. Siden er på tyrkisk, og
 ## Regler (i koden)
 - Maks 20 i troppen (`MAX` i `functions/api/[[path]].js`). Resten havner på venteliste.
 - De som har betalt (krysser av selv, tillitsbasert) går foran. Er troppen full når en betalende melder seg på, flyttes den sist påmeldte som ikke har betalt øverst på ventelisten.
-- Melder noen seg av, får førstemann på ventelisten tilbud om plassen. Svarfristen er 30 minutter, og senest fredag 19:15. Svarer de ikke, går plassen videre.
+- Melder noen seg av, får førstemann på ventelisten tilbud om plassen. Svarfristen er 3 timer, men 45 min på fredager, og senest fredag 19:15. Svarer de ikke, går plassen videre.
 - Påmeldingsfrist fredag 16:00. Oppmøte 19:45, avspark 20:00. Listen nullstilles fredag kl. 22:00.
 - Du kan bare melde av deg selv fra samme nettleser/telefon som du meldte deg på fra. Admin kan fjerne folk.
 - Admin: åpne `https://<siden>/?admin` og skriv inn PIN. Da kan du fjerne spillere (✕) og endre betalt-status (€).
