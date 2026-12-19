@@ -2,7 +2,7 @@ const I18N = {
   tr: {
     locale: 'tr-TR',
     subtitle: 'Cuma futbolu · kayıt listesi',
-    nextMatch: 'Sonraki maç', seasonTitle: 'Gelecek maçlar',
+    nextMatch: 'Sonraki maç', place: 'Yer:', seasonTitle: 'Gelecek maçlar',
     meet: 'Buluşma', kickoff: 'Maç', deadline: 'Kayıt son', deadlineVal: 'Cuma 16:00',
     nameLabel: 'Adın',
     nameHint: '(Grupta seninle aynı isimde biri varsa soyadını veya ikinci adını da ekle, ör. «Mert G».)',
@@ -43,7 +43,7 @@ const I18N = {
   no: {
     locale: 'nb-NO',
     subtitle: 'Fredagsfotball · påmeldingsliste',
-    nextMatch: 'Neste kamp', seasonTitle: 'Kommende kamper',
+    nextMatch: 'Neste kamp', place: 'Sted:', seasonTitle: 'Kommende kamper',
     meet: 'Oppmøte', kickoff: 'Kamp', deadline: 'Frist', deadlineVal: 'Fredag 16:00',
     nameLabel: 'Navn',
     nameHint: '(Har noen i gruppa samme navn som deg, legg til mellomnavn eller etternavn, f.eks. «Mert G».)',
@@ -162,6 +162,7 @@ function render() {
   if (!state) return;
   $('.times').hidden = !!state.seasonOver;
   $('.next-label').hidden = !!state.seasonOver;
+  $('.place').hidden = !!state.seasonOver;
   const ol = $('#season');
   ol.replaceChildren();
   const upcoming = state.seasonOver ? [] : (state.season || []).filter(k => k >= state.week);
