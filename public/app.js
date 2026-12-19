@@ -3,14 +3,17 @@ const I18N = {
     locale: 'tr-TR',
     subtitle: 'Cuma futbolu · kayıt listesi',
     meet: 'Buluşma', kickoff: 'Başlama', deadline: 'Kayıt son', deadlineVal: 'Cuma 16:00',
-    nameLabel: 'Adın ve soyadın',
-    paidLabel: 'Yıllık aidatımı ödedim',
+    nameLabel: 'Adın',
+    nameHint: '(Grupta seninle aynı isimde biri varsa soyadını veya ikinci adını da ekle, ör. «Mert G».)',
+    paidLabel: 'Yıllık aidatımı ödedim (adım aşağıdaki listede)',
     emailLabel: 'Yer açılınca haber almak istersen e-postan',
     emailHint: 'Sadece yedek listedeyken yer açılırsa e-posta gönderilir. Boş bırakabilirsin.',
     comeBtn: 'Geliyorum ⚽',
     closed: 'Bu haftanın kayıtları kapandı (Cuma 16:00).',
     squad: 'Kadro', waitlist: 'Yedek liste', empty: 'Henüz kimse yok',
-    paid: 'Aidat ✓', you: 'sen', offered: 'teklif bekliyor',
+    paid: 'Aidat ✓', unpaid: 'Aidat ✗', you: 'sen',
+    paidListTitle: 'Yıllık aidatını ödeyenler',
+    paidListNote: 'Kayıt listesindeki «Aidat ✓» işaretlerini bu listeyle karşılaştırabilirsin.', offered: 'teklif bekliyor',
     withdraw: 'Gelemiyorum',
     confirmWithdraw: n => `${n} listeden çıkarılsın mı?`,
     offerText: (n, t) => `${n}, kadroda sana yer açıldı! ${t} saatine kadar cevap ver.`,
@@ -29,20 +32,23 @@ const I18N = {
       <li>Yıllık aidatını ödeyenler önceliklidir. Kadro doluyken aidatlı biri kayıt olursa, aidatsız son kişi yedek listenin başına geçer.</li>
       <li>Biri çekilirse yedek listedeki ilk kişiye yer teklif edilir (sitede ve e-posta ile). Cevap süresi normalde <b>3 saat</b>, cuma günü <b>45 dakika</b> (en geç cuma 19:15). Süresinde cevap gelmezse yer sıradaki kişiye geçer.</li>
       <li>Sadece kendi telefonundan kendi kaydını silebilirsin. Sorun olursa organizatöre yaz.</li>
-      <li><b>Sistem şimdilik güvene dayalıdır.</b> Aidat ödeyenlerin listesi hazır olana kadar «Yıllık aidatımı ödedim» kutusunu sadece gerçekten ödediysen işaretle. Ayrıca sadece kendin için kayıt ol, başkasını kaydetme ya da listeden çıkarma. Dürüst olalım 🤝</li>`,
+      <li><b>Sistem güvene dayalıdır.</b> Aidat ödeyenler sayfanın altındaki listede. «Yıllık aidatımı ödedim» kutusunu sadece adın o listedeyse işaretle – herkes listeyi görüp kontrol edebilir. Ayrıca sadece kendin için kayıt ol, başkasını kaydetme ya da listeden çıkarma. Dürüst olalım 🤝</li>`,
   },
   no: {
     locale: 'nb-NO',
     subtitle: 'Fredagsfotball · påmeldingsliste',
     meet: 'Oppmøte', kickoff: 'Avspark', deadline: 'Frist', deadlineVal: 'Fredag 16:00',
-    nameLabel: 'Fullt navn',
-    paidLabel: 'Jeg har betalt årsavgift',
+    nameLabel: 'Navn',
+    nameHint: '(Har noen i gruppa samme navn som deg, legg til mellomnavn eller etternavn, f.eks. «Mert G».)',
+    paidLabel: 'Jeg har betalt årsavgift (navnet mitt står på listen nederst)',
     emailLabel: 'E-post, hvis du vil få beskjed om ledig plass',
     emailHint: 'Brukes bare hvis du står på venteliste og det blir ledig plass. Kan stå tomt.',
     comeBtn: 'Kommer ⚽',
     closed: 'Påmeldingen for denne uken er stengt (fredag 16:00).',
     squad: 'Påmeldt', waitlist: 'Venteliste', empty: 'Ingen ennå',
-    paid: 'Betalt ✓', you: 'deg', offered: 'venter på svar',
+    paid: 'Betalt ✓', unpaid: 'Ikke betalt', you: 'deg',
+    paidListTitle: 'Har betalt årsavgift',
+    paidListNote: 'Sammenlign gjerne «Betalt ✓»-merkene på påmeldingslisten med denne listen.', offered: 'venter på svar',
     withdraw: 'Meld av',
     confirmWithdraw: n => `Melde av ${n}?`,
     offerText: (n, t) => `${n}, det har blitt ledig plass til deg! Svar innen ${t}.`,
@@ -61,7 +67,7 @@ const I18N = {
       <li>De som har betalt årsavgift har prioritet. Melder en betalende seg på når det er fullt, flyttes sist påmeldte som ikke har betalt øverst på ventelisten.</li>
       <li>Melder noen seg av, får førstemann på ventelisten tilbud om plassen (på siden og på e-post). Svarfristen er vanligvis <b>3 timer</b>, og <b>45 minutter</b> på fredager (senest fredag 19:15). Svarer de ikke i tide, går plassen videre til nestemann.</li>
       <li>Du kan bare melde av deg selv fra din egen telefon. Ta kontakt med arrangør ved problemer.</li>
-      <li><b>Systemet er foreløpig tillitsbasert.</b> Inntil vi har en liste over hvem som har betalt, kryss bare av for «Jeg har betalt årsavgift» hvis du faktisk har betalt. Meld også bare på og av deg selv, ikke andre. Vær ærlig 🤝</li>`,
+      <li><b>Systemet er tillitsbasert.</b> De som har betalt står på listen nederst på siden. Kryss bare av for «Jeg har betalt årsavgift» hvis navnet ditt står der – alle kan se og sjekke listen. Meld også bare på og av deg selv, ikke andre. Vær ærlig 🤝</li>`,
   },
 };
 
@@ -108,7 +114,7 @@ function row(p) {
   nm.className = 'nm'; nm.textContent = p.name;
   li.append(nm);
   const badge = (cls, txt) => { const b = document.createElement('span'); b.className = 'badge ' + cls; b.textContent = txt; li.append(b); };
-  if (p.paid) badge('paid', t('paid'));
+  badge(p.paid ? 'paid' : 'unpaid', t(p.paid ? 'paid' : 'unpaid'));
   if (p.status === 'offered') badge('offer', t('offered'));
   if (mine[p.id]) {
     badge('you', t('you'));
@@ -235,6 +241,15 @@ if (isAdmin) {
     await respond(a, Number(id), tok);
   }
 })();
+
+// Liste over hvem som har betalt årsavgift (public/paid.json)
+fetch('/paid.json', { cache: 'no-store' }).then(r => r.json()).then(names => {
+  const ul = $('#paidList');
+  names.slice().sort((a, b) => a.localeCompare(b, 'tr')).forEach(n => {
+    const li = document.createElement('li'); li.textContent = n; ul.append(li);
+  });
+  $('#paidCount').textContent = `(${names.length})`;
+}).catch(() => {});
 
 applyLang();
 load();

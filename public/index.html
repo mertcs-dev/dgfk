@@ -36,7 +36,8 @@
       <form id="signup" autocomplete="on">
         <label class="field">
           <span data-t="nameLabel"></span>
-          <input name="name" required minlength="2" maxlength="40" autocomplete="name">
+          <input name="name" required minlength="2" maxlength="40" autocomplete="given-name">
+          <small data-t="nameHint"></small>
         </label>
         <label class="check">
           <input type="checkbox" name="paid">
@@ -60,6 +61,12 @@
     <section class="card">
       <h2><span data-t="waitlist"></span> <span class="count" id="waitCount"></span></h2>
       <ol id="waiting" class="list"></ol>
+    </section>
+
+    <section class="card paid-list">
+      <h2><span data-t="paidListTitle"></span> <span class="count" id="paidCount"></span></h2>
+      <p class="note" data-t="paidListNote"></p>
+      <ul id="paidList"></ul>
     </section>
 
     <section class="card rules">
