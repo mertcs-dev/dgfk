@@ -2,7 +2,7 @@ const I18N = {
   tr: {
     locale: 'tr-TR',
     subtitle: 'Cuma futbolu · kayıt listesi',
-    meet: 'Buluşma', kickoff: 'Başlama', deadline: 'Kayıt son', deadlineVal: 'Cuma 16:00',
+    meet: 'Buluşma', kickoff: 'Maç', deadline: 'Kayıt son', deadlineVal: 'Cuma 16:00',
     nameLabel: 'Adın',
     nameHint: '(Grupta seninle aynı isimde biri varsa soyadını veya ikinci adını da ekle, ör. «Mert G».)',
     paidLabel: 'Yıllık aidatımı ödedim (adım aşağıdaki listede)',
@@ -26,7 +26,8 @@ const I18N = {
     err_closed: 'Kayıtlar kapandı.', err_bad_name: 'Lütfen geçerli bir isim yaz.',
     err_bad_email: 'E-posta adresi geçersiz.', err_duplicate: 'Bu isim zaten listede.',
     err_started: 'Maç başladı, artık değişiklik yapılamaz.', err_not_found: 'Kayıt bulunamadı.',
-    err_offer_gone: 'Teklifin süresi dolmuş.', err_bad_pin: 'Yanlış PIN.', err_generic: 'Bir hata oluştu, tekrar dene.',
+    err_offer_gone: 'Teklifin süresi dolmuş.', err_season_over: 'Sezon bitti.',
+    seasonOver: 'Sezon bitti', seasonOverMsg: 'Bu sezonun maçları bitti. Yeni tarihler yakında burada olacak.', err_bad_pin: 'Yanlış PIN.', err_generic: 'Bir hata oluştu, tekrar dene.',
     rulesTitle: 'Nasıl çalışır?',
     rules: `<li>Kadroda en fazla <b>20</b> kişi var. Sonrası yedek listeye girer.</li>
       <li>Yıllık aidatını ödeyenler önceliklidir. Kadro doluyken aidatlı biri kayıt olursa, aidatsız son kişi yedek listenin başına geçer.</li>
@@ -37,7 +38,7 @@ const I18N = {
   no: {
     locale: 'nb-NO',
     subtitle: 'Fredagsfotball · påmeldingsliste',
-    meet: 'Oppmøte', kickoff: 'Avspark', deadline: 'Frist', deadlineVal: 'Fredag 16:00',
+    meet: 'Oppmøte', kickoff: 'Kamp', deadline: 'Frist', deadlineVal: 'Fredag 16:00',
     nameLabel: 'Navn',
     nameHint: '(Har noen i gruppa samme navn som deg, legg til mellomnavn eller etternavn, f.eks. «Mert G».)',
     paidLabel: 'Jeg har betalt årsavgift (navnet mitt står på listen nederst)',
@@ -61,7 +62,8 @@ const I18N = {
     err_closed: 'Påmeldingen er stengt.', err_bad_name: 'Skriv inn et gyldig navn.',
     err_bad_email: 'Ugyldig e-postadresse.', err_duplicate: 'Dette navnet står allerede på listen.',
     err_started: 'Kampen har startet, endringer er ikke mulig.', err_not_found: 'Fant ikke påmeldingen.',
-    err_offer_gone: 'Tilbudet har gått ut.', err_bad_pin: 'Feil PIN.', err_generic: 'Noe gikk galt, prøv igjen.',
+    err_offer_gone: 'Tilbudet har gått ut.', err_season_over: 'Sesongen er over.',
+    seasonOver: 'Sesongen er over', seasonOverMsg: 'Sesongens kamper er ferdige. Nye datoer kommer her snart.', err_bad_pin: 'Feil PIN.', err_generic: 'Noe gikk galt, prøv igjen.',
     rulesTitle: 'Slik fungerer det',
     rules: `<li>Maks <b>20</b> spillere. Resten havner på venteliste.</li>
       <li>De som har betalt årsavgift har prioritet. Melder en betalende seg på når det er fullt, flyttes sist påmeldte som ikke har betalt øverst på ventelisten.</li>
@@ -144,8 +146,10 @@ function fill(list, people) {
 
 function render() {
   if (!state) return;
-  const d = new Date(state.start);
-  $('#matchDate').textContent = new Intl.DateTimeFormat(t('locale'), { timeZone: 'Europe/Oslo', weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+  $('.times').hidden = !!state.seasonOver;
+  $('#closed').textContent = t(state.seasonOver ? 'seasonOverMsg' : 'closed');
+  $('#matchDate').textContent = state.seasonOver ? t('seasonOver')
+    : new Intl.DateTimeFormat(t('locale'), { timeZone: 'Europe/Oslo', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(state.start));
   $('#squadCount').textContent = `${state.squad.length}/${state.max}`;
   $('#waitCount').textContent = state.waiting.length ? `(${state.waiting.length})` : '';
   fill($('#squad'), state.squad);

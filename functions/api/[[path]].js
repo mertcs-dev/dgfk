@@ -1,5 +1,7 @@
 // Drammen Gençliği Futbol Kulübü – påmeldings-API (Cloudflare Pages Functions + D1)
 
+import { SESSIONS } from '../../config/schedule.js';
+
 const MAX = 20;                       // plasser i troppen
 const OFFER_MS = 3 * 3600e3;          // svarfrist på tilbud om plass (vanlig): 3 timer
 const OFFER_MS_FRIDAY = 45 * 60e3;    // svarfrist på selve fredagen: 45 minutter
@@ -35,14 +37,15 @@ function osloToUtc(y, m, d, h, min) {
   const p = osloParts(guess);
   return guess - (Date.UTC(p.y, p.m - 1, p.d, p.h, p.min) - guess);
 }
-// Neste fredag. Listen bytter til neste uke fredag kl. 22:00.
+// Neste spilledag fra config/schedule.js. Listen bytter kl. 22:00 på spilledagen.
+// Returnerer null når sesongen er over.
 function currentWeek(now) {
-  const p = osloParts(now);
-  let delta = (5 - p.wd + 7) % 7;
-  if (p.wd === 5 && p.h >= 22) delta = 7;
-  const dt = new Date(Date.UTC(p.y, p.m - 1, p.d + delta));
-  const y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
-  const key = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const key = [...SESSIONS].sort().find(k => {
+    const [y, m, d] = k.split('-').map(Number);
+    return now < osloToUtc(y, m, d, 22, 0);
+  });
+  if (!key) return null;
+  const [y, m, d] = key.split('-').map(Number);
   return {
     key,
     dayStart: osloToUtc(y, m, d, 0, 0),
@@ -175,6 +178,10 @@ export async function onRequest(ctx) {
   // Kun for lokal testing: ALLOW_TEST_TIME=1 lar X-Test-Now overstyre klokka.
   const now = env.ALLOW_TEST_TIME && request.headers.get('x-test-now') ? Number(request.headers.get('x-test-now')) : Date.now();
   const wk = currentWeek(now);
+  if (!wk) {
+    if (request.method === 'GET') return json({ seasonOver: true, max: MAX, squad: [], waiting: [], open: false });
+    return fail('season_over');
+  }
   const mails = [];
   const body = request.method === 'POST' ? await request.json().catch(() => ({})) : {};
 
