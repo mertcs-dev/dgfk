@@ -33,7 +33,7 @@ const I18N = {
     rules: `<li>Kadroda en fazla <b>20</b> kişi var. Sonrası yedek listeye girer.</li>
       <li>Yıllık aidatını ödeyenler önceliklidir. Kadro doluyken aidatlı biri kayıt olursa, aidatsız son kişi yedek listenin başına geçer.</li>
       <li>Biri çekilirse yedek listedeki ilk kişiye yer teklif edilir (sitede ve e-posta ile). Cevap süresi normalde <b>3 saat</b>, cuma günü <b>45 dakika</b> (en geç cuma 19:15). Süresinde cevap gelmezse yer sıradaki kişiye geçer.</li>
-      <li>Sadece kendi telefonundan kendi kaydını silebilirsin. Sorun olursa organizatöre yaz.</li>
+      <li>Kayıt olduğun telefon ve tarayıcıdan kaydını silebilirsin (Messenger'dan açtıysan yine Messenger'dan aç). Bu mümkün değilse organizatöre yaz, o seni listeden çıkarabilir.</li>
       <li><b>Sistem güvene dayalıdır.</b> Aidat ödeyenler sayfanın altındaki listede. «Yıllık aidatımı ödedim» kutusunu sadece adın o listedeyse işaretle – herkes listeyi görüp kontrol edebilir. Ayrıca sadece kendin için kayıt ol, başkasını kaydetme ya da listeden çıkarma. Dürüst olalım 🤝</li>`,
   },
   no: {
@@ -70,7 +70,7 @@ const I18N = {
     rules: `<li>Maks <b>20</b> spillere. Resten havner på venteliste.</li>
       <li>De som har betalt årsavgift har prioritet. Melder en betalende seg på når det er fullt, flyttes sist påmeldte som ikke har betalt øverst på ventelisten.</li>
       <li>Melder noen seg av, får førstemann på ventelisten tilbud om plassen (på siden og på e-post). Svarfristen er vanligvis <b>3 timer</b>, og <b>45 minutter</b> på fredager (senest fredag 19:15). Svarer de ikke i tide, går plassen videre til nestemann.</li>
-      <li>Du kan bare melde av deg selv fra din egen telefon. Ta kontakt med arrangør ved problemer.</li>
+      <li>Du kan bare melde deg av fra samme telefon og nettleser som du meldte deg på med (åpnet du lenken i Messenger, åpne den der igjen). Går ikke det, si fra til arrangøren, som kan fjerne deg fra listen.</li>
       <li><b>Systemet er tillitsbasert.</b> De som har betalt står på listen nederst på siden. Kryss bare av for «Jeg har betalt årsavgift» hvis navnet ditt står der – alle kan se og sjekke listen. Meld også bare på og av deg selv, ikke andre. Vær ærlig 🤝</li>`,
   },
 };
