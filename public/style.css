@@ -30,7 +30,7 @@ body::before {
   background-color: var(--bg);
 }
 .lang {
-  position: fixed; top: 12px; right: 12px; z-index: 10;
+  position: absolute; top: 12px; right: 12px; z-index: 10;
   display: flex; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18);
   border-radius: 999px; padding: 3px; backdrop-filter: blur(8px);
 }
@@ -160,6 +160,11 @@ button { font: inherit; cursor: pointer; }
 }
 .season li.cur { background: #fff; color: #3730a3; border-color: #fff; box-shadow: 0 0 14px rgba(167,139,250,.9); }
 .season li.past { opacity: .4; text-decoration: line-through; }
+
+.mini.ok { color: var(--green); border-color: #bfe5cc; }
+.out-list li::before { content: none; }
+.out-list .nm { color: var(--muted); text-decoration: line-through; }
+.out-info { font-size: 13px; color: var(--muted); white-space: nowrap; }
 
 /* Mobil: stadionet får en egen «hero»-flate øverst før skjemaet */
 @media (max-width: 700px) {

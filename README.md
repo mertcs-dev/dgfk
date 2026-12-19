@@ -8,7 +8,7 @@ Påmeldingsside for Drammen Gençliği Futbol Kulübü. Siden er på tyrkisk, og
 - Melder noen seg av, får førstemann på ventelisten tilbud om plassen. Svarfristen er 3 timer, men 45 min på fredager, og senest fredag 19:15. Svarer de ikke, går plassen videre.
 - Spilledagene står i `config/schedule.js`. Siden viser alltid neste spilledag; listen bytter kl. 22:00 på spilledagen. Etter siste dato vises «sesongen er over».
 - Påmeldingsfrist kl. 16:00 på spilledagen. Oppmøte 19:45, kamp 20:00–21:30.
-- Du kan bare melde av deg selv fra samme nettleser/telefon som du meldte deg på fra. Admin kan fjerne folk.
+- Alle kan melde av alle fra hvilken som helst enhet (tillitsbasert, med «Er du X?»-bekreftelse). Avmeldte vises i «Meldt av» med klokkeslett. Admin kan fjerne (✕) og legge til igjen (↩).
 - Admin: åpne `https://<siden>/?admin` og skriv inn PIN. Da kan du fjerne spillere (✕) og endre betalt-status (€).
 
 ## Oppsett (Cloudflare Pages, gratis)

@@ -17,6 +17,10 @@ const I18N = {
     paidListNote: 'Kayıt listesindeki «Aidat ✓» işaretlerini bu listeyle karşılaştırabilirsin.', offered: 'teklif bekliyor',
     withdraw: 'Gelemiyorum',
     confirmWithdraw: n => `${n} listeden çıkarılsın mı?`,
+    confirmOther: n => `Sen ${n} misin?\n\nSadece kendi kaydını sil. Kimin ne zaman çıktığı listede görünür.`,
+    acceptShort: 'Kabul et', outTitle: 'Çekilenler',
+    out_withdrew: 'çekildi', out_withdrew_other: 'çekildi', out_declined: 'reddetti', out_expired: 'cevap vermedi', out_removed: 'organizatör çıkardı',
+    restored: 'Geri eklendi.',
     offerText: (n, t) => `${n}, kadroda sana yer açıldı! ${t} saatine kadar cevap ver.`,
     accept: 'Kabul et', decline: 'Reddet',
     ok_going: 'Kadrodasın! Görüşmek üzere ⚽',
@@ -33,7 +37,7 @@ const I18N = {
     rules: `<li>Kadroda en fazla <b>20</b> kişi var. Sonrası yedek listeye girer.</li>
       <li>Yıllık aidatını ödeyenler önceliklidir. Kadro doluyken aidatlı biri kayıt olursa, aidatsız son kişi yedek listenin başına geçer.</li>
       <li>Biri çekilirse yedek listedeki ilk kişiye yer teklif edilir (sitede ve e-posta ile). Cevap süresi normalde <b>3 saat</b>, cuma günü <b>45 dakika</b> (en geç cuma 19:15). Süresinde cevap gelmezse yer sıradaki kişiye geçer.</li>
-      <li>Kayıt olduğun telefon ve tarayıcıdan kaydını silebilirsin (Messenger'dan açtıysan yine Messenger'dan aç). Bu mümkün değilse organizatöre yaz, o seni listeden çıkarabilir.</li>
+      <li>Gelemeyeceksen adının yanındaki «Gelemiyorum»a bas. Bunu herhangi bir telefondan yapabilirsin. <b>Sadece kendi kaydını sil!</b> Kimin ne zaman çıktığı «Çekilenler» listesinde görünür ve yanlışlıkla çıkarılan kişiyi organizatör geri ekleyebilir.</li>
       <li><b>Sistem güvene dayalıdır.</b> Aidat ödeyenler sayfanın altındaki listede. «Yıllık aidatımı ödedim» kutusunu sadece adın o listedeyse işaretle – herkes listeyi görüp kontrol edebilir. Ayrıca sadece kendin için kayıt ol, başkasını kaydetme ya da listeden çıkarma. Dürüst olalım 🤝</li>`,
   },
   no: {
@@ -54,6 +58,10 @@ const I18N = {
     paidListNote: 'Sammenlign gjerne «Betalt ✓»-merkene på påmeldingslisten med denne listen.', offered: 'venter på svar',
     withdraw: 'Meld av',
     confirmWithdraw: n => `Melde av ${n}?`,
+    confirmOther: n => `Er du ${n}?\n\nMeld bare av deg selv. Det vises hvem som er meldt av og når.`,
+    acceptShort: 'Takk ja', outTitle: 'Meldt av',
+    out_withdrew: 'meldt av', out_withdrew_other: 'meldt av', out_declined: 'takket nei', out_expired: 'svarte ikke', out_removed: 'fjernet av arrangør',
+    restored: 'Lagt til igjen.',
     offerText: (n, t) => `${n}, det har blitt ledig plass til deg! Svar innen ${t}.`,
     accept: 'Takk ja', decline: 'Takk nei',
     ok_going: 'Du er påmeldt! Sees ⚽',
@@ -70,7 +78,7 @@ const I18N = {
     rules: `<li>Maks <b>20</b> spillere. Resten havner på venteliste.</li>
       <li>De som har betalt årsavgift har prioritet. Melder en betalende seg på når det er fullt, flyttes sist påmeldte som ikke har betalt øverst på ventelisten.</li>
       <li>Melder noen seg av, får førstemann på ventelisten tilbud om plassen (på siden og på e-post). Svarfristen er vanligvis <b>3 timer</b>, og <b>45 minutter</b> på fredager (senest fredag 19:15). Svarer de ikke i tide, går plassen videre til nestemann.</li>
-      <li>Du kan bare melde deg av fra samme telefon og nettleser som du meldte deg på med (åpnet du lenken i Messenger, åpne den der igjen). Går ikke det, si fra til arrangøren, som kan fjerne deg fra listen.</li>
+      <li>Kan du ikke komme, trykk «Meld av» ved navnet ditt. Det kan du gjøre fra hvilken som helst telefon. <b>Meld bare av deg selv!</b> Hvem som er meldt av og når, vises i listen «Meldt av», og arrangøren kan legge til igjen noen som er meldt av ved en feil.</li>
       <li><b>Systemet er tillitsbasert.</b> De som har betalt står på listen nederst på siden. Kryss bare av for «Jeg har betalt årsavgift» hvis navnet ditt står der – alle kan se og sjekke listen. Meld også bare på og av deg selv, ikke andre. Vær ærlig 🤝</li>`,
   },
 };
@@ -120,13 +128,17 @@ function row(p) {
   const badge = (cls, txt) => { const b = document.createElement('span'); b.className = 'badge ' + cls; b.textContent = txt; li.append(b); };
   badge(p.paid ? 'paid' : 'unpaid', t(p.paid ? 'paid' : 'unpaid'));
   if (p.status === 'offered') badge('offer', t('offered'));
-  if (mine[p.id]) {
-    badge('you', t('you'));
-    const b = document.createElement('button');
-    b.className = 'mini x'; b.textContent = t('withdraw');
-    b.onclick = () => withdraw(p);
-    li.append(b);
+  if (mine[p.id]) badge('you', t('you'));
+  if (p.status === 'offered' && !mine[p.id]) {
+    const a = document.createElement('button');
+    a.className = 'mini ok'; a.textContent = t('acceptShort');
+    a.onclick = () => confirm(t('confirmOther')(p.name)) && respond('accept', p.id);
+    li.append(a);
   }
+  const b = document.createElement('button');
+  b.className = 'mini x'; b.textContent = t('withdraw');
+  b.onclick = () => withdraw(p);
+  li.append(b);
   if (isAdmin && sessionStorage.getItem('dgfk_pin')) {
     const tp = document.createElement('button');
     tp.className = 'mini'; tp.textContent = '€'; tp.title = 'toggle paid';
@@ -167,6 +179,23 @@ function render() {
   $('#waitCount').textContent = state.waiting.length ? `(${state.waiting.length})` : '';
   fill($('#squad'), state.squad);
   fill($('#waiting'), state.waiting);
+  const outs = state.out || [];
+  $('#outCard').hidden = !outs.length;
+  const ol2 = $('#outList');
+  ol2.replaceChildren();
+  for (const o of outs) {
+    const li = document.createElement('li');
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = o.name;
+    const info = document.createElement('span'); info.className = 'out-info';
+    info.textContent = t('out_' + o.reason) + (o.outAt ? ' · ' + new Intl.DateTimeFormat(t('locale'), { timeZone: 'Europe/Oslo', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(o.outAt)) : '');
+    li.append(nm, info);
+    if (isAdmin && sessionStorage.getItem('dgfk_pin')) {
+      const r = document.createElement('button'); r.className = 'mini'; r.textContent = '↩'; r.title = 'restore';
+      r.onclick = () => admin('restore', o.id);
+      li.append(r);
+    }
+    ol2.append(li);
+  }
   $('#signup').hidden = !state.open;
   $('#closed').hidden = state.open;
 
@@ -189,7 +218,7 @@ async function load() {
 }
 
 async function withdraw(p) {
-  if (!confirm(t('confirmWithdraw')(p.name))) return;
+  if (!confirm(t(mine[p.id] ? 'confirmWithdraw' : 'confirmOther')(p.name))) return;
   try {
     await api('withdraw', { id: p.id, token: mine[p.id] });
     delete mine[p.id]; saveMine();

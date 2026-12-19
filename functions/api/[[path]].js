@@ -67,8 +67,8 @@ async function rowsFor(env, week) {
   return r.results;
 }
 const setStatus = (env, id, status, reason = null, expires = null) =>
-  env.DB.prepare('UPDATE entries SET status = ?, out_reason = ?, offer_expires = ? WHERE id = ?')
-    .bind(status, reason, expires, id).run();
+  env.DB.prepare('UPDATE entries SET status = ?, out_reason = ?, offer_expires = ?, out_at = ? WHERE id = ?')
+    .bind(status, reason, expires, status === 'out' ? Date.now() : null, id).run();
 
 // Utløpte tilbud går videre, og ledige plasser tilbys nestemann på ventelisten.
 async function settle(env, wk, now, mails) {
@@ -171,7 +171,11 @@ async function sendMails(env, origin, mails) {
 export async function onRequest(ctx) {
   const { request, env } = ctx;
   if (!env.DB) return fail('no_database', 500);
-  if (!schemaReady) { await env.DB.prepare(SCHEMA).run(); schemaReady = true; }
+  if (!schemaReady) {
+    await env.DB.prepare(SCHEMA).run();
+    try { await env.DB.prepare('ALTER TABLE entries ADD COLUMN out_at INTEGER').run(); } catch (_) { /* finnes allerede */ }
+    schemaReady = true;
+  }
 
   const url = new URL(request.url);
   const route = (ctx.params.path || []).join('/');
@@ -188,9 +192,9 @@ export async function onRequest(ctx) {
   await settle(env, wk, now, mails);
   let res;
 
-  const own = async (id, token) => {
+  const findEntry = async (id) => {
     const e = await env.DB.prepare('SELECT * FROM entries WHERE id = ?').bind(Number(id) || 0).first();
-    return e && e.token === token && e.week === wk.key ? e : null;
+    return e && e.week === wk.key ? e : null;
   };
 
   switch (`${request.method} ${route}`) {
@@ -231,16 +235,18 @@ export async function onRequest(ctx) {
 
     case 'POST withdraw': {
       if (now >= wk.start) { res = fail('started'); break; }
-      const e = await own(body.id, body.token);
+      // Tillitsbasert: alle kan melde av alle. Det logges og vises hvem som er meldt av og når.
+      const e = await findEntry(body.id);
       if (!e || e.status === 'out') { res = fail('not_found', 404); break; }
-      await setStatus(env, e.id, 'out', 'withdrew');
+      const self = !!body.token && body.token === e.token;
+      await setStatus(env, e.id, 'out', e.status === 'offered' ? 'declined' : (self ? 'withdrew' : 'withdrew_other'));
       await fill(env, wk, now, mails);
       res = { ok: true };
       break;
     }
 
     case 'POST accept': {
-      const e = await own(body.id, body.token);
+      const e = await findEntry(body.id);
       if (!e) { res = fail('not_found', 404); break; }
       if (e.status === 'going') { res = { ok: true, already: true }; break; }
       if (e.status !== 'offered') { res = fail('offer_gone'); break; }
@@ -250,7 +256,7 @@ export async function onRequest(ctx) {
     }
 
     case 'POST decline': {
-      const e = await own(body.id, body.token);
+      const e = await findEntry(body.id);
       if (!e) { res = fail('not_found', 404); break; }
       if (e.status === 'out') { res = { ok: true, already: true }; break; }
       await setStatus(env, e.id, 'out', 'declined');
@@ -265,6 +271,11 @@ export async function onRequest(ctx) {
       if (body.action === 'remove') {
         await setStatus(env, id, 'out', 'removed');
         await fill(env, wk, now, mails);
+      } else if (body.action === 'restore') {
+        const e = await findEntry(id);
+        if (!e || e.status !== 'out') { res = fail('not_found', 404); break; }
+        const active = (await rowsFor(env, wk.key)).filter(r => r.status === 'going' || r.status === 'offered');
+        await setStatus(env, id, active.length < MAX ? 'going' : 'waiting');
       } else if (body.action === 'testEmail') {
         const to = String(body.to || '').trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { res = fail('bad_email'); break; }
@@ -288,7 +299,10 @@ export async function onRequest(ctx) {
   if (res) return json(res);
 
   // Offentlig visning: ingen e-post eller tokens.
-  const rows = (await rowsFor(env, wk.key)).filter(r => r.status !== 'out').sort(order);
+  const all = await rowsFor(env, wk.key);
+  const rows = all.filter(r => r.status !== 'out').sort(order);
+  const outList = all.filter(r => r.status === 'out').sort((a, b) => (b.out_at || 0) - (a.out_at || 0))
+    .map(r => ({ id: r.id, name: r.name, paid: !!r.paid, reason: r.out_reason, outAt: r.out_at }));
   const pub = r => ({ id: r.id, name: r.name, paid: !!r.paid, status: r.status, offerExpires: r.offer_expires });
   return json({
     week: wk.key, season: [...SESSIONS].sort(), max: MAX, now,
@@ -296,5 +310,6 @@ export async function onRequest(ctx) {
     open: now < wk.deadline,
     squad: rows.filter(r => r.status === 'going' || r.status === 'offered').map(pub),
     waiting: rows.filter(r => r.status === 'waiting').map(pub),
+    out: outList,
   });
 }
