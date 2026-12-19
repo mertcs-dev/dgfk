@@ -179,7 +179,7 @@ export async function onRequest(ctx) {
   const now = env.ALLOW_TEST_TIME && request.headers.get('x-test-now') ? Number(request.headers.get('x-test-now')) : Date.now();
   const wk = currentWeek(now);
   if (!wk) {
-    if (request.method === 'GET') return json({ seasonOver: true, max: MAX, squad: [], waiting: [], open: false });
+    if (request.method === 'GET') return json({ seasonOver: true, season: [...SESSIONS].sort(), max: MAX, squad: [], waiting: [], open: false });
     return fail('season_over');
   }
   const mails = [];
@@ -291,7 +291,7 @@ export async function onRequest(ctx) {
   const rows = (await rowsFor(env, wk.key)).filter(r => r.status !== 'out').sort(order);
   const pub = r => ({ id: r.id, name: r.name, paid: !!r.paid, status: r.status, offerExpires: r.offer_expires });
   return json({
-    week: wk.key, max: MAX, now,
+    week: wk.key, season: [...SESSIONS].sort(), max: MAX, now,
     deadline: wk.deadline, meet: wk.meet, start: wk.start,
     open: now < wk.deadline,
     squad: rows.filter(r => r.status === 'going' || r.status === 'offered').map(pub),
