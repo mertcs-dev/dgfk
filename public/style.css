@@ -127,3 +127,23 @@ button { font: inherit; cursor: pointer; }
 .paid-list .note { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
 .paid-list ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .paid-list li { background: #e3f4ea; color: var(--green); font-weight: 700; font-size: 14px; padding: 5px 11px; border-radius: 999px; }
+
+/* Mobil: hallen får en egen «hero»-flate øverst før skjemaet, så den faktisk synes */
+@media (max-width: 700px) {
+  body::before {
+    background:
+      linear-gradient(180deg, rgba(5,18,10,.25) 0%, rgba(5,18,10,.2) 30%, rgba(5,18,10,.7) 58%, rgba(5,18,10,.93) 80%),
+      url(/hall.webp) 50% 20% / auto 100% no-repeat;
+    background-color: var(--bg);
+  }
+  header {
+    min-height: 52svh;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+    padding: 70px 18px 26px;
+  }
+  header h1 { font-size: 28px; text-shadow: 0 2px 14px rgba(0,0,0,.85), 0 0 2px rgba(0,0,0,.6); }
+  header .sub { text-shadow: 0 1px 8px rgba(0,0,0,.9); opacity: .95; }
+  .times { gap: 6px; }
+  .times div { padding: 8px; }
+  .times dd { font-size: 15px; white-space: nowrap; letter-spacing: -.02em; }
+}
